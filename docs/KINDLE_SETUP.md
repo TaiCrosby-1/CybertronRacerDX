@@ -1,0 +1,159 @@
+# Kindle setup
+
+Start to finish: identify the Kindle, jailbreak it, prove it can show the frame, then leave it
+running. Plan on an evening.
+
+> **Read this first.** The jailbreak facts below were collected on 2026-11-10 from the
+> KindleModding site's source and from the README files of the projects named. The jailbreak
+> scene moves quickly, so follow the live guide at <https://kindlemodding.org> for the actual
+> steps and treat this page as the map. The Dawn Patrol scripts themselves have been tested
+> against the server with simulated Kindle commands, **not on a real Kindle**. The steps are
+> ordered so that the first things you run cannot hurt anything.
+>
+> If anything goes wrong at any point: **hold the power button for about 40 seconds.** The Kindle
+> reboots into its normal self. Nothing here starts automatically at boot.
+
+## 1. Before you touch anything: stop updates
+
+A Kindle that updates itself can close the door you are about to use.
+
+1. Turn on **airplane mode** now and leave it on until the jailbreak is done.
+2. Note the model and firmware: **Settings > Device options > Device info**.
+3. Find the exact model. Put the first characters of the serial number into the wizard at
+   <https://kindlemodding.org/jailbreak-wizard.html>. A Paperwhite bought around 2021-2022 is
+   most likely the **11th generation ("PW5", 6.8 inch, 1236 x 1648)**. The 10th generation
+   ("PW4", 6 inch, 1072 x 1448) was sold until then too.
+
+## 2. Jailbreak
+
+Which method works depends on model and firmware. As of November 2026:
+
+| Method | Paperwhite 10th gen (PW4) | Paperwhite 11th gen (PW5) | Needs |
+|---|---|---|---|
+| SpiderCat | 5.16.3 to 5.19.5 | 5.16.3 to 5.19.5 | Nothing: open a book file with Wi-Fi on |
+| WinterBreak | up to 5.18.0.2 | up to 5.18.0.2 | A registered Kindle |
+| WinterBreak2 | 5.6.1.1 to 5.16.3, and 5.16.5 | same | Nothing |
+| Sanctuary | 5.16.4 to 5.18.3 (not 5.16.5) | same | Nothing |
+| Nosebleed | not supported | 5.16.4 to 5.18.6 | Nothing |
+| Véra | not supported | 5.17.1 to 5.19.2 | Nothing |
+| LanguageBreak | up to 5.16.2.1.1 | up to 5.16.2.1.1 | Legacy method |
+
+SpiderCat covers nearly every firmware these two models can be on and needs no computer, so it
+is the one to try first. The wizard above tells you which methods fit your exact device; each
+has a guide at `https://kindlemodding.org/jailbreaking/<Name>/`.
+
+The modern jailbreaks finish by installing a package manager (KPM) and blocking Amazon's
+updates for you. Afterwards, with Wi-Fi on, type these into the Kindle's search bar:
+
+```
+;kpm update
+;kpm install jobman      (update blocking, plus SSH over USB or Wi-Fi)
+;kpm install koreader    (not needed for the frame, but its SSH server is handy)
+```
+
+Typing `;log` in the search bar confirms the jailbreak is active.
+
+Older guides talk about KUAL, MRPI and "Universal Hotfix". On current firmware those are
+legacy. Apps are now **scriptlets**: shell scripts in the Kindle's `documents` folder that show
+up in the library like books and run when tapped. That is how Dawn Patrol starts.
+
+## 3. Get the server running first
+
+The Kindle needs something to download. Either deploy the server
+([`HOSTING.md`](HOSTING.md)) or, for a first test on your home Wi-Fi, run `npm start` on a
+computer and use its address (`http://192.168.x.x:8787`).
+
+Open the admin page, pick your Kindle model under **Kindle**, and save.
+
+Quick look with no jailbreak at all: open `https://YOUR-SERVER/frame` in the Kindle's built-in
+browser. It shows the frame and reloads it every 15 minutes. The browser cannot keep the
+screen awake reliably, so this is for a first look, not for the nightstand.
+
+## 4. Copy the client to the Kindle
+
+Plug the Kindle into a computer. From this repository's `kindle` folder copy:
+
+- the folder `dawnpatrol` to the top level of the Kindle drive
+- the three files in `documents` into the Kindle's `documents` folder
+
+Edit `dawnpatrol/config.sh` on the Kindle and set `SERVER_URL` to your server's address
+(no trailing slash). Eject and unplug.
+
+Three new "books" appear in the library.
+
+## 5. Probe, then test, then start
+
+Do these in order.
+
+**Dawn Patrol Probe.** Tap it. It changes nothing; it writes `dawnpatrol/probe.txt` describing
+this Kindle: firmware, screen size, which wake-up clock it has, whether `curl` can reach an
+HTTPS site. Plug in and read it. The lines that matter:
+
+- `xres` / `yres`: should match the device you picked on the admin page.
+- `rtc devices`: the client uses `rtc1` if present, otherwise `rtc0`. Both are handled.
+- `https status 200`: the Kindle can make HTTPS requests.
+
+**Dawn Patrol Test.** Tap it with Wi-Fi on. It downloads one frame and draws it over whatever
+is on screen. Nothing else changes and the normal Kindle keeps working. If the picture is
+there, the hard part is over. If not, read `dawnpatrol/logs/test.log`.
+
+**Dawn Patrol Start.** Unplug from the computer first. Tap it. The Kindle's normal interface
+stops, the frame appears, and from then on it refreshes on the schedule set on the admin page.
+On battery it sleeps between refreshes; on a charger it stays awake.
+
+Leave it on a **wall charger** on the nightstand if you can. It will run for weeks on battery
+(the PW3 port this is based on measured about 3% a day at 15-minute refreshes), but a frame
+that is always plugged in never has a flat day.
+
+## 6. Stopping and getting the Kindle back
+
+- Create an empty file named `STOP` in the `dawnpatrol` folder, or run
+  `sh /mnt/us/dawnpatrol/stop.sh` over SSH. The normal interface returns at the next wake-up.
+- Or hold the power button for about 40 seconds.
+
+Plugging into a **computer** puts the Kindle in USB drive mode, which unmounts the folder the
+client runs from and stops it. That is the easy way to stop it, and the reason to use a wall
+charger for normal running.
+
+## Things to check if it misbehaves
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| Test draws nothing | No Wi-Fi, wrong `SERVER_URL`, or HTTPS trouble | `logs/test.log` has the `curl` error. Try the server's plain `http://` LAN address to separate TLS from everything else. |
+| Picture is offset, tiny or has a margin | Screen size mismatch | Compare `probe.txt` with the device on the admin page, or set `SCREEN_W` / `SCREEN_H` in `config.sh`. |
+| Status bar or clock draws over the frame | The interface did not fully stop | `logs/dawnpatrol.log` says which job was stopped. Report the "init system / UI jobs" section of `probe.txt`. |
+| Never wakes up after the first frame | Wake alarm not honoured | Set `SUSPEND=never` in `config.sh` and keep it on a charger. |
+| Frame looks faint or ghosted | E-ink ghosting | Lower `FULL_REFRESH_EVERY` to 1 or 2. |
+| Dark frame at night is too bright or too dim | Frontlight | Set **Frontlight** on the admin page (0 is off). |
+
+## Other clients that work with this server
+
+The server also speaks two protocols used by existing, maintained Kindle clients. Use these if
+you would rather not run the scripts in this repository.
+
+**kindle-dash-pw3** (<https://github.com/pusi77/kindle-dash-pw3>), the tested Paperwhite 3 port
+that the Dawn Patrol client borrows from. In its `local/env.sh`:
+
+```sh
+DASH_URL="https://YOUR-SERVER/kindle.png?kindle=1&w=1236&h=1648"
+INTERVAL_MINUTES=30
+ACTIVE_HOURS="5-20"
+TIMEZONE="America/Los_Angeles"
+ALLOW_SERVER_SCHEDULE=true    # lets the admin page set the schedule
+```
+
+It sends the battery level, and with `ALLOW_SERVER_SCHEDULE=true` it follows the schedule from
+the admin page. It is tested on the Paperwhite 3 only: on a PW4 or PW5 the `RTC` and
+`BACKLIGHT` paths at the top of its `dash.sh` may need changing (the probe report tells you
+what exists), and it ships a small ARM helper binary that is unverified on the PW5.
+
+**TRMNL clients** (<https://github.com/usetrmnl/trmnl-koreader>, a KOReader plugin, and
+<https://github.com/usetrmnl/trmnl-kindle>). Set the client's server address ("Base URL") to
+your server. The frame is served at the Kindle's own resolution and the refresh rate follows
+the admin page.
+
+## What a Kindle cannot do
+
+- **Make noise.** Paperwhites have no speaker. Bluetooth audio from a jailbreak exists but is
+  not something to rely on for an alarm, so the audible alarm is the phone notification.
+- **Show colour or animation.** 16 grays, and each refresh takes about a second.

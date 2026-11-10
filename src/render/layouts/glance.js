@@ -67,7 +67,7 @@ export function layoutGlance(c, ctx) {
   const sub = focus.range.hi === 0 ? 'LAKE MODE' : bodyLabel(focus.range);
   c.text(sub, m, y, { scale: 2, paint: fg });
   drawMeter(c, W - m - (7 * 12 - 2), y, focus.level, { on: fg, off: fg, w: 10, h: 14 });
-  y += 60 - (8 * sc + 6) + 2 > 0 ? 18 : 18;
+  y += 18;
 
   // verdict
   const v = feat.verdict;

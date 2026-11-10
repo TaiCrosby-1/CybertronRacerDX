@@ -59,7 +59,7 @@ export function evaluateAlarm(config, forecast, now = forecast.now) {
   return { today, tomorrow, active, now: active && now >= today.startTs, hit: active ? today : null };
 }
 
-const describe = (hit, units) => `${hit.spotName}: ${hit.rating}, ${rangeLabel(hit.range, units?.height === 'm' ? 'FT' : 'FT').toLowerCase()} ${hit.window}`;
+const describe = (hit) => `${hit.spotName}: ${hit.rating}, ${rangeLabel(hit.range).toLowerCase()} ${hit.window}`;
 
 /**
  * Decide which push notifications are due. `sent` is a map of keys already delivered.
@@ -73,12 +73,12 @@ export function dueNotifications(config, alarm, now, sent = {}) {
   if (n.eveningBefore && alarm.tomorrow && hour >= n.eveningHour) {
     const key = `eve:${alarm.tomorrow.dayKey}`;
     if (!sent[key])
-      out.push({ key, title: 'Dawn patrol tomorrow', message: `Set the alarm. ${describe(alarm.tomorrow, config.units)}`, priority: 3, tags: 'ocean,alarm_clock' });
+      out.push({ key, title: 'Dawn patrol tomorrow', message: `Set the alarm. ${describe(alarm.tomorrow)}`, priority: 3, tags: 'ocean,alarm_clock' });
   }
   if (n.morningOf && alarm.today && alarm.active && hour >= n.morningHour) {
     const key = `morn:${alarm.today.dayKey}`;
     if (!sent[key])
-      out.push({ key, title: alarm.now ? 'GO SURF! It is on right now' : 'Dawn patrol is ON', message: describe(alarm.today, config.units), priority: 5, tags: 'surfer,call_me_hand' });
+      out.push({ key, title: alarm.now ? 'GO SURF! It is on right now' : 'Dawn patrol is ON', message: describe(alarm.today), priority: 5, tags: 'surfer,call_me_hand' });
   }
   return out;
 }

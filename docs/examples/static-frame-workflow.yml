@@ -1,0 +1,36 @@
+# OPTIONAL, not active here. A way to run with no server at all:
+# GitHub Actions renders the frame every 30 minutes and publishes it with GitHub Pages.
+# You lose the admin page and phone alerts (settings live in a config.json you edit by hand),
+# and GitHub's scheduler can run late, but it is free and there is nothing to host.
+#
+# To use: copy this file to .github/workflows/frame.yml on the repository's default branch,
+# add a config.json at the repo root (start from GET /api/config -> "config"), and enable
+# Pages (Settings > Pages > Source: GitHub Actions). The Kindle then downloads
+# https://<you>.github.io/<repo>/kindle.png
+name: frame
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: mkdir -p site && node scripts/render.js site/kindle.png --config config.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
