@@ -1,0 +1,16 @@
+{
+  "name": "dawn-patrol",
+  "version": "0.1.0",
+  "description": "Bedside surf-forecast picture frame for a jailbroken Kindle: 8-bit pixel-art dashboard rendered as a grayscale PNG.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "render": "node scripts/render.js",
+    "samples": "node scripts/samples.js"
+  }
+}

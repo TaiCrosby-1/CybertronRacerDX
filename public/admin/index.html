@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawn Patrol: frame control</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <h1>DAWN PATROL</h1>
+  <span class="sub">frame control</span>
+  <span class="grow"></span>
+  <span id="dirty" class="tag" hidden>unsaved changes</span>
+  <button id="save" class="primary" disabled>Save to frame</button>
+</header>
+
+<div id="login" class="window login" hidden>
+  <div class="title"><span>Password</span></div>
+  <form id="loginForm" class="body">
+    <p id="loginMsg">Enter the admin password (the ADMIN_PASSWORD environment variable on your server).</p>
+    <input id="password" type="password" autocomplete="current-password" placeholder="admin password">
+    <button class="primary">Unlock</button>
+  </form>
+</div>
+
+<main id="main" hidden>
+  <section class="preview">
+    <div class="kindle">
+      <div class="screen"><img id="frame" alt="Preview of the Kindle frame"></div>
+      <div class="chin">kindle</div>
+    </div>
+    <div class="window">
+      <div class="title"><span>Preview</span></div>
+      <div class="body">
+        <label>Conditions
+          <select id="scenario"><option value="">Live forecast</option></select>
+        </label>
+        <label id="atWrap" hidden>Pretend it is
+          <input id="at" type="datetime-local">
+        </label>
+        <p class="hint" id="previewNote">The preview shows your unsaved changes. The Kindle only changes when you save.</p>
+      </div>
+    </div>
+    <div class="window">
+      <div class="title"><span>Status</span></div>
+      <div class="body" id="status">Loading...</div>
+    </div>
+  </section>
+
+  <section class="settings">
+    <div id="notice" class="notice" hidden></div>
+
+    <div class="window">
+      <div class="title"><span>Look</span></div>
+      <div class="body">
+        <fieldset class="choices" id="layoutChoices"><legend>Layout</legend></fieldset>
+        <fieldset class="choices" id="themeChoices"><legend>Style</legend></fieldset>
+        <fieldset class="choices" id="modeChoices"><legend>Light / dark</legend></fieldset>
+        <div class="row">
+          <label>Frame title <input data-path="title" maxlength="20"></label>
+          <label>Big panel shows
+            <select data-path="featured">
+              <option value="first">the first spot in the list</option>
+              <option value="best">whichever spot is best right now</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>Chart from <select data-path="display.dayStartHour" data-type="int" data-hours="3-9"></select></label>
+          <label>to <select data-path="display.dayEndHour" data-type="int" data-hours="16-22"></select></label>
+          <label>Days ahead <select data-path="display.forecastDays" data-type="int"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <label class="check"><input type="checkbox" data-path="display.showAlerts"> Show National Weather Service beach and surf alerts</label>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="title"><span>Spots</span></div>
+      <div class="body">
+        <p class="hint">The first spot gets the big panel. Ratings come from an open formula (swell, period, direction, wind, tide), so nudge <b>size</b> if a spot reads bigger or smaller than what you see in the water.</p>
+        <div id="spots"></div>
+        <div class="row">
+          <label>Add a known spot <select id="presetSelect"></select></label>
+          <button id="addPreset" type="button">Add</button>
+          <button id="addCustom" type="button">Add a custom spot</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="title"><span>Who is surfing</span></div>
+      <div class="body">
+        <div class="row">
+          <label>Rate the waves for <select data-path="riderLevel" id="riderLevel"></select></label>
+          <label>Heights <select data-path="units.height"><option value="ft">feet</option><option value="m">metres</option></select></label>
+          <label>Wind <select data-path="units.wind"><option value="mph">mph</option><option value="kts">knots</option><option value="kph">km/h</option></select></label>
+          <label>Temperature <select data-path="units.temp"><option value="F">°F</option><option value="C">°C</option></select></label>
+        </div>
+        <label>Timezone <input data-path="timezone" placeholder="America/Los_Angeles"></label>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="title"><span>Surf alarm</span></div>
+      <div class="body">
+        <label class="check"><input type="checkbox" data-path="alarm.enabled"> Tell me when it is worth getting up</label>
+        <div class="row">
+          <label>When it is at least <select data-path="alarm.minLevel" id="minLevel"></select></label>
+          <label>for <select data-path="alarm.minHours" data-type="int"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>
+        </div>
+        <div class="row">
+          <label>between <select data-path="alarm.fromHour" data-type="int" data-hours="0-23"></select></label>
+          <label>and <select data-path="alarm.toHour" data-type="int" data-hours="1-24"></select></label>
+        </div>
+        <fieldset class="choices" id="alarmDays"><legend>On these days</legend></fieldset>
+        <fieldset class="choices" id="alarmSpots"><legend>At these spots (none ticked = all)</legend></fieldset>
+        <label class="check"><input type="checkbox" data-path="alarm.takeover"> Show the alarm banner on the frame</label>
+        <label class="check"><input type="checkbox" data-path="alarm.frontlightEnabled"> Turn the Kindle's light on when the alarm is live
+          <select data-path="alarm.frontlightLevel" data-type="int" data-range="1-24"></select></label>
+        <h3>Phone alerts</h3>
+        <p class="hint">A Paperwhite has no speaker, so the audible alarm is your phone. Install the free <a href="https://ntfy.sh" target="_blank" rel="noopener">ntfy</a> app, subscribe to a topic name only you know, and type the same name here.</p>
+        <div class="row">
+          <label>ntfy topic <input data-path="alarm.notify.ntfyTopic" placeholder="e.g. crosby-dawn-patrol-7f3k"></label>
+          <label>ntfy server <input data-path="alarm.notify.ntfyServer"></label>
+        </div>
+        <label>Or a webhook URL (Slack, Discord, IFTTT...) <input data-path="alarm.notify.webhookUrl" placeholder="https://"></label>
+        <div class="row">
+          <label class="check"><input type="checkbox" data-path="alarm.notify.eveningBefore"> Heads-up the evening before, after
+            <select data-path="alarm.notify.eveningHour" data-type="int" data-hours="12-23"></select></label>
+          <label class="check"><input type="checkbox" data-path="alarm.notify.morningOf"> Wake-up alert that morning, after
+            <select data-path="alarm.notify.morningHour" data-type="int" data-hours="0-12"></select></label>
+        </div>
+        <button id="testNotify" type="button">Send a test alert</button> <span id="testResult" class="hint"></span>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="title"><span>Kindle</span></div>
+      <div class="body">
+        <div class="row">
+          <label>Device <select data-path="display.device" id="device"></select></label>
+          <label>Width <input data-path="display.width" data-type="int" type="number" min="200" max="3000" class="small"></label>
+          <label>Height <input data-path="display.height" data-type="int" type="number" min="200" max="3000" class="small"></label>
+          <label>Pixel size <select data-path="display.pixel" data-type="int" data-range="1-8"></select></label>
+        </div>
+        <div class="row">
+          <label>Refresh every <select data-path="refresh.intervalMin" data-type="int"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">hour</option><option value="120">2 hours</option></select></label>
+          <label>Mounted <select data-path="display.rotate" data-type="int"><option value="0">right way up</option><option value="180">upside down (cable on top)</option></select></label>
+          <label>Frontlight <select data-path="display.frontlight" data-type="int" id="frontlight"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" data-path="refresh.quietEnabled"> Sleep through the night (no refreshes) from
+          <select data-path="refresh.quietFromHour" data-type="int" data-hours="0-23"></select> until
+          <select data-path="refresh.quietToHour" data-type="int" data-hours="0-23"></select></label>
+        <h3>Point the Kindle here</h3>
+        <p class="hint">Image the Kindle downloads:</p>
+        <code id="imageUrl" class="copy"></code>
+        <p class="hint">TRMNL-compatible server address (for the trmnl-kindle or TRMNL KOReader clients):</p>
+        <code id="baseUrl" class="copy"></code>
+        <p class="hint">Step-by-step hardware setup is in <b>docs/KINDLE_SETUP.md</b>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="admin.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": { "api/index.js": { "maxDuration": 30 } },
+  "rewrites": [
+    { "source": "/", "destination": "/admin/index.html" },
+    { "source": "/kindle.png", "destination": "/api?__path=/kindle.png" },
+    { "source": "/frame", "destination": "/api?__path=/frame" },
+    { "source": "/api/:path*", "destination": "/api?__path=/api/:path*" }
+  ],
+  "crons": [{ "path": "/api/cron", "schedule": "0 3 * * *" }]
+}

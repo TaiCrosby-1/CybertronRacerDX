@@ -1,0 +1,118 @@
+/* Monochrome, hard-shadowed, a little 1984: the admin page matches the frame it drives. */
+:root {
+  --paper: #f4f1e8;
+  --ink: #111;
+  --mid: #6b675c;
+  --soft: #dedacd;
+  --white: #fffef9;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #161614; --ink: #f1eee4; --mid: #a09c90; --soft: #2c2b27; --white: #1f1e1b; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.45 var(--mono);
+}
+a { color: inherit; }
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  background: var(--ink); color: var(--paper);
+}
+.bar h1 { margin: 0; font-size: 18px; letter-spacing: 0.18em; }
+.bar .sub { color: var(--mid); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; }
+.grow { flex: 1; }
+.tag { font-size: 12px; border: 1px solid currentColor; padding: 2px 8px; }
+
+main {
+  display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+  gap: 24px; padding: 24px 16px 64px; max-width: 1180px; margin: 0 auto;
+}
+.preview { position: sticky; top: 64px; align-self: start; display: grid; gap: 18px; }
+.settings { display: grid; gap: 22px; min-width: 0; }
+@media (max-width: 820px) {
+  main { grid-template-columns: 1fr; }
+  .preview { position: static; }
+  .kindle { max-width: 330px; margin: 0 auto; }
+}
+
+.kindle { background: #1b1b1b; border-radius: 14px; padding: 16px 16px 6px; box-shadow: 5px 5px 0 var(--mid); }
+.kindle .screen { background: #e9e7df; line-height: 0; }
+.kindle img { width: 100%; height: auto; display: block; image-rendering: pixelated; min-height: 120px; }
+.kindle .chin { color: #555; text-align: center; font-size: 11px; letter-spacing: 0.3em; padding: 8px 0 6px; }
+
+.window { background: var(--white); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); min-width: 0; }
+.window .title {
+  border-bottom: 2px solid var(--ink); padding: 3px 8px;
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 4px);
+  background-clip: content-box;
+}
+.window .title span { background: var(--white); padding: 0 8px; margin-left: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; }
+.window .body { padding: 14px 16px 16px; display: grid; gap: 12px; }
+.login { max-width: 420px; margin: 60px auto; }
+
+h3 { margin: 8px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; border-top: 1px dashed var(--mid); padding-top: 12px; }
+p { margin: 0; }
+.hint { color: var(--mid); font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+label { display: grid; gap: 4px; font-size: 13px; }
+label.check { display: block; line-height: 2; }
+label.check input[type=checkbox] { vertical-align: -3px; margin-right: 8px; }
+label.check select { margin: 0 4px; }
+input, select, button { font: inherit; color: inherit; }
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select {
+  background: var(--white); border: 2px solid var(--ink); border-radius: 0; padding: 6px 8px; min-width: 0; max-width: 100%;
+}
+input.small { width: 92px; }
+input[type=checkbox], input[type=radio] { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
+button {
+  background: var(--white); border: 2px solid var(--ink); padding: 6px 14px; cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 700;
+}
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button.primary { background: var(--paper); color: var(--ink); }
+.bar button.primary { border-color: var(--paper); box-shadow: 3px 3px 0 var(--mid); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid var(--mid); outline-offset: 2px; }
+
+fieldset.choices { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+fieldset.choices legend { font-size: 13px; padding: 0; margin-bottom: 4px; }
+.choice { position: relative; }
+.choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.choice span { display: block; border: 2px solid var(--ink); padding: 5px 12px; font-size: 13px; }
+.choice input:checked + span { background: var(--ink); color: var(--white); }
+.choice input:focus-visible + span { outline: 3px solid var(--mid); outline-offset: 2px; }
+
+.spot { border: 2px solid var(--ink); padding: 10px 12px; display: grid; gap: 10px; margin-bottom: 12px; background: var(--paper); }
+.spot .head { display: flex; gap: 8px; align-items: center; }
+.spot .head input { flex: 1; font-weight: 700; text-transform: uppercase; }
+.spot .head button { padding: 4px 9px; box-shadow: 2px 2px 0 var(--ink); }
+.spot .badge { background: var(--ink); color: var(--white); font-size: 11px; padding: 2px 6px; letter-spacing: 0.1em; }
+.spot details summary { cursor: pointer; font-size: 13px; color: var(--mid); }
+.spot details .row { margin-top: 10px; }
+.spot input[type=range] { width: 150px; accent-color: var(--ink); }
+
+.notice { border: 2px solid var(--ink); padding: 10px 14px; background: var(--soft); font-size: 13px; }
+code.copy { display: block; border: 2px dashed var(--mid); padding: 8px 10px; overflow-wrap: anywhere; font-size: 13px; user-select: all; background: var(--paper); }
+#status dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+#status dt { color: var(--mid); }
+#status dd { margin: 0; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+.window .body > button { justify-self: start; }
+/* let grid/flex children shrink so nothing forces a sideways scroll on a phone */
+.window .body > *, .spot, .spot > *, .row > * { min-width: 0; }
+.spot .head input { min-width: 0; width: 100%; }
+.spot .head .badge { white-space: nowrap; }
+.row > label { max-width: 100%; }
+@media (max-width: 480px) {
+  main { padding: 16px 10px 48px; }
+  .bar .sub { display: none; }
+  .spot .head { flex-wrap: wrap; }
+  .spot .head input { flex-basis: 100%; order: -1; }
+}
