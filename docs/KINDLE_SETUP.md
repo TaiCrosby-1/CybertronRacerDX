@@ -17,12 +17,31 @@ running. Plan on an evening.
 
 A Kindle that updates itself can close the door you are about to use.
 
-1. Turn on **airplane mode** now and leave it on until the jailbreak is done.
+1. Turn on **airplane mode** now. Leave it on until the storage is filled (step 4 below). Most
+   jailbreaks, SpiderCat included, then need Wi-Fi **on**.
 2. Note the model and firmware: **Settings > Device options > Device info**.
 3. Find the exact model. Put the first characters of the serial number into the wizard at
    <https://kindlemodding.org/jailbreak-wizard.html>. A Paperwhite bought around 2021-2022 is
    most likely the **11th generation ("PW5", 6.8 inch, 1236 x 1648)**. The 10th generation
    ("PW4", 6 inch, 1072 x 1448) was sold until then too.
+4. Fill the storage so that only 50 to 90 MB is free. A full Kindle cannot download an update
+   once Wi-Fi comes on. Follow <https://kindlemodding.org/jailbreaking/prevent-auto-update/>.
+   Its script does not work on the 11th generation; copy the dummy files over by hand instead.
+   (SpringBreak is an exception: filler files can make it fail.) Delete the filler files, and
+   any `update*.bin` in the Kindle's top folder, once the jailbreak is done.
+
+### Using a Mac
+
+A Mac is fine for all of this. One catch: 11th-generation and newer Kindles connect as MTP
+devices, which macOS does not support, so **they never appear in Finder**. Use one of these to
+copy files:
+
+- [OpenMTP](https://openmtp.ganeshrvel.com) (free). Press refresh after plugging in.
+- Amazon's Send to Kindle app for Mac, **Tools > USB File Manager**.
+
+Only one program can talk to the Kindle at a time, so quit the other one, and calibre. A
+10th-generation Paperwhite does appear in Finder as a normal drive. If nothing sees the
+Kindle, suspect a charge-only cable first.
 
 ## 2. Jailbreak
 
@@ -71,13 +90,14 @@ screen awake reliably, so this is for a first look, not for the nightstand.
 
 ## 4. Copy the client to the Kindle
 
-Plug the Kindle into a computer. From this repository's `kindle` folder copy:
+Plug the Kindle into a computer (on a Mac, see "Using a Mac" above). From this repository's
+`kindle` folder copy:
 
 - the folder `dawnpatrol` to the top level of the Kindle drive
 - the three files in `documents` into the Kindle's `documents` folder
 
-Edit `dawnpatrol/config.sh` on the Kindle and set `SERVER_URL` to your server's address
-(no trailing slash). Eject and unplug.
+Before copying, edit `dawnpatrol/config.sh` on the computer and set `SERVER_URL` to your
+server's address (no trailing slash). Then eject and unplug.
 
 Three new "books" appear in the library.
 
