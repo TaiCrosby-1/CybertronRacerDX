@@ -130,6 +130,10 @@ browser. It shows the frame and reloads it every 15 minutes. The browser cannot 
 screen awake reliably, so this is for a first look, not for the nightstand.
 
 ## 5. Copy the client to the Kindle
+> **Older Kindles and HTTPS.** The client ships a current certificate bundle (`cacert.pem`) next
+> to it, because a Kindle from 2018 or earlier may not trust newer certificate authorities such as
+> Let's Encrypt (which Vercel uses). It is copied automatically with the `dawnpatrol` folder.
+
 
 Plug the Kindle into a computer (on a Mac, see "Using a Mac" above). From this repository's
 `kindle` folder copy:

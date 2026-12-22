@@ -23,6 +23,12 @@ STOP_FILE="$DIR/STOP"
 [ -f "$DIR/config.sh" ] && . "$DIR/config.sh"
 
 SERVER_URL=${SERVER_URL%/}
+
+# This Kindle's built-in security certificates date from its firmware (2018 on a Voyage) and may
+# not trust newer certificate authorities such as Let's Encrypt, which Vercel uses. Ship a current
+# CA bundle next to this script and hand it to curl, so HTTPS works regardless of the device's age.
+CA_OPT=""
+[ -s "$DIR/cacert.pem" ] && CA_OPT="--cacert $DIR/cacert.pem"
 FULL_REFRESH_EVERY=${FULL_REFRESH_EVERY:-4}
 SUSPEND=${SUSPEND:-auto}
 WIFI_TIMEOUT=${WIFI_TIMEOUT:-45}
@@ -144,9 +150,9 @@ fetch_frame() {
   # The token travels as a header read from stdin, so it never shows up in `ps`.
   if [ -n "$KINDLE_TOKEN" ]; then
     printf 'access-token: %s\n' "$KINDLE_TOKEN" |
-      curl -sSf --max-time 45 --retry 2 --retry-delay 3 -H @- -D "$HDR" -o "$PNG.tmp" "$url"
+      curl -sSf $CA_OPT --max-time 45 --retry 2 --retry-delay 3 -H @- -D "$HDR" -o "$PNG.tmp" "$url"
   else
-    curl -sSf --max-time 45 --retry 2 --retry-delay 3 -D "$HDR" -o "$PNG.tmp" "$url"
+    curl -sSf $CA_OPT --max-time 45 --retry 2 --retry-delay 3 -D "$HDR" -o "$PNG.tmp" "$url"
   fi
 }
 

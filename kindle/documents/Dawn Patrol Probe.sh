@@ -34,8 +34,11 @@ mkdir -p /mnt/us/dawnpatrol
   for t in curl wget eips fbink rtcwake setsid nohup lipc-set-prop gasgauge-info; do echo "$t: $(command -v $t 2>/dev/null || echo not found)"; done
   ls -l /mnt/us/libkh/bin/fbink /var/local/kmc/bin/fbink 2>&1
   curl --version 2>&1 | head -n 2
-  echo "== https test"
-  curl -sS -o /dev/null -w 'https status %{http_code}\n' --max-time 20 https://www.ndbc.noaa.gov/ 2>&1
+  echo "== https test (NOAA)"
+  curl -sS -o /dev/null -w 'ndbc %{http_code}\n' --max-time 20 https://www.ndbc.noaa.gov/ 2>&1
+  echo "== https test (Let's Encrypt, as Vercel uses)"
+  curl -sS -o /dev/null -w 'device-trust %{http_code}\n' --max-time 20 https://valid-isrgrootx1.letsencrypt.org/ 2>&1
+  [ -s /mnt/us/dawnpatrol/cacert.pem ] && curl -sS --cacert /mnt/us/dawnpatrol/cacert.pem -o /dev/null -w 'with-bundle %{http_code}\n' --max-time 20 https://valid-isrgrootx1.letsencrypt.org/ 2>&1
   echo "== done"
 } >"$OUT" 2>&1
 echo "Report written to dawnpatrol/probe.txt"
