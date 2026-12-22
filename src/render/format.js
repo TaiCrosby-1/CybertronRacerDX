@@ -37,6 +37,12 @@ export function makeFormat(units) {
     wind(ms) {
       return `${this.windNum(ms)}${this.windUnit}`;
     },
+    // "18-38" when the gust is notably stronger, otherwise just "18"
+    windGust(ms, gust) {
+      const w = this.windNum(ms);
+      const g = this.windNum(gust);
+      return g >= w + 6 ? `${w}-${g}` : `${w}`;
+    },
     temp(c) {
       if (c === null || c === undefined) return '--°';
       return `${Math.round(units.temp === 'C' ? c : cToF(c))}°`;

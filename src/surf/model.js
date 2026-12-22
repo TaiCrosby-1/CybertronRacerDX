@@ -174,7 +174,10 @@ export function rateHour(spot, input, riderLevel = 'intermediate') {
   const { h, dominant } = surfHeightM(spot, input.partitions);
   const ft = h * M_TO_FT;
   const range = heightRange(ft);
-  const wind = windEffect(input.windMs, input.windDir, spot.facing);
+  // Gusts tear a wave apart, not just the average wind, so judge shape on an effective speed
+  // that leans toward the gusts. A gale (sustained 18, gusting 40) must not read as fair.
+  const effMs = Math.max(input.windMs || 0, (input.gustMs || 0) * 0.62);
+  const wind = windEffect(effMs, input.windDir, spot.facing);
   const tide = tideFactor(spot, input.tideFt);
   const period = dominant ? interp(PERIOD_CURVE, dominant.period) : 0;
   const size = interp(rider.curve, ft);

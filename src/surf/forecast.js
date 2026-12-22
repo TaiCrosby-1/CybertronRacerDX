@@ -70,7 +70,7 @@ function buildSpot(config, raw, now) {
     const isDay = sun ? mid >= sun.sunrise - 45 * 60e3 && mid <= sun.sunset + 30 * 60e3 : p.h >= 6 && p.h < 19;
     let tideFt = tideAt(raw.tides, h.ts + HOUR / 2);
     if (tideFt === null && isNum(h.seaLevelM)) tideFt = h.seaLevelM * M_TO_FT + 2.8;
-    const rated = rateHour(spot, { partitions: parts, windMs: h.windMs, windDir: h.windDir, tideFt }, config.riderLevel);
+    const rated = rateHour(spot, { partitions: parts, windMs: h.windMs, gustMs: h.gustMs, windDir: h.windDir, tideFt }, config.riderLevel);
     hours.push({
       ts: h.ts,
       h: p.h,

@@ -22,6 +22,11 @@ SUSPEND=auto
 # Seconds to wait for Wi-Fi after waking.
 WIFI_TIMEOUT=45
 
+# Reading light. -1 lets the server decide (and otherwise leaves it alone).
+# A number 0-24 holds the light at that level and keeps it from fading (nice for a bedside
+# frame): 0 = off, ~4-6 = soft glow, 24 = brightest. Needs a charger for an always-on light.
+FRONTLIGHT=-1
+
 # Leave empty to auto-detect. Set by hand if the probe report says otherwise.
 #SCREEN_W=1236
 #SCREEN_H=1648

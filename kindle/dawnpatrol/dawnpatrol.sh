@@ -32,6 +32,8 @@ CA_OPT=""
 FULL_REFRESH_EVERY=${FULL_REFRESH_EVERY:-4}
 SUSPEND=${SUSPEND:-auto}
 WIFI_TIMEOUT=${WIFI_TIMEOUT:-45}
+FRONTLIGHT=${FRONTLIGHT:--1}   # -1 = follow the server / leave the light alone; 0..24 = hold this level
+LIGHT_LEVEL=""           # the level currently being held (re-asserted so it cannot fade)
 DEFAULT_SLEEP=1800
 RETRY_SLEEP=300
 GOVERNOR=/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
@@ -168,10 +170,32 @@ draw_frame() {
 
 # The server may ask for the frontlight (X-Frontlight: 0..24; -1 or missing = leave it alone).
 apply_frontlight() {
-  fl=$(header_value X-Frontlight)
+  if is_number "$FRONTLIGHT" && [ "$FRONTLIGHT" -ge 0 ]; then
+    fl=$FRONTLIGHT                       # config.sh forces a fixed level
+  else
+    fl=$(header_value X-Frontlight)      # otherwise take the server's wish (-1 = leave alone)
+  fi
   is_number "$fl" || return 0
+  [ "$fl" -lt 0 ] && { LIGHT_LEVEL=""; return 0; }
   [ "$fl" -gt 24 ] && fl=24
+  LIGHT_LEVEL=$fl
   lipc-set-prop com.lab126.powerd flIntensity "$fl"
+}
+
+# The reading light fades on its own after a while. When we are holding a level, set it again.
+keep_light() {
+  [ -n "$LIGHT_LEVEL" ] && lipc-set-prop com.lab126.powerd flIntensity "$LIGHT_LEVEL"
+}
+
+# Stay awake for `duration` seconds, nudging the light every 30s so it stays on between refreshes.
+awake_wait() {
+  end=$(( $(date +%s) + $1 ))
+  while :; do
+    keep_light
+    rem=$(( end - $(date +%s) ))
+    [ "$rem" -le 0 ] && break
+    [ "$rem" -gt 30 ] && sleep 30 || sleep "$rem"
+  done
 }
 
 # Sets $next_sleep. Returns non-zero when nothing new was drawn.
@@ -200,7 +224,7 @@ refresh() {
 rtc_sleep() {
   duration=$1
   if [ "$SUSPEND" = never ] || [ -z "$RTC" ] || [ "$duration" -lt 30 ] || on_power; then
-    sleep "$duration"
+    awake_wait "$duration"
     return
   fi
   wifi_off
@@ -210,7 +234,7 @@ rtc_sleep() {
   if [ -z "$(cat "$RTC" 2>/dev/null)" ]; then
     # Never suspend without a wake alarm: the Kindle would sleep until someone pressed power.
     log "RTC alarm did not take, staying awake instead"
-    sleep "$duration"
+    awake_wait "$duration"
     return
   fi
   echo mem >/sys/power/state

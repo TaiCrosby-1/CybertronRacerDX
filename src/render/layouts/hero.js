@@ -47,7 +47,7 @@ export function drawStats(c, ctx, x, y, w, spot, focus) {
   const hr = focus.hour;
   const cells = [
     [hr.swell ? `SWELL ${fmt.height(hr.swell.hM)}` : 'SWELL --', hr.swell ? `${Math.round(hr.swell.period)}S ${w >= 290 ? 'FROM ' : ''}${fmt.dir(hr.swell.dir)}` : ''],
-    [`WIND ${fmt.wind(hr.windMs)}`, hr.windKind === 'GLASSY' ? 'GLASSY' : `${fmt.dir8(hr.windDir)} ${hr.windKind}`],
+    [`WIND ${fmt.windGust(hr.windMs, hr.gustMs)}${fmt.windUnit}`, hr.windKind === 'GLASSY' ? 'GLASSY' : `${fmt.dir8(hr.windDir)} ${hr.windKind}`],
     [`TIDE ${fmt.tide(focus.when === 'now' ? spot.tide.nowFt : hr.tideFt)}`, focus.when === 'now' ? spot.tide.trend || '' : `AT ${hr.h % 12 || 12}${hr.h < 12 ? 'AM' : 'PM'}`],
     [`AIR ${fmt.temp(focus.when === 'now' ? spot.airC : hr.airC)}`, `H2O ${fmt.temp(spot.waterC)}`],
   ];
