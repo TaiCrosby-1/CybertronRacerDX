@@ -4,9 +4,12 @@ The server is plain Node with no dependencies, so it runs anywhere Node 20+ runs
 things from a host: to be reachable by the Kindle, and somewhere to keep one small JSON file of
 settings.
 
-Nothing below has been deployed from this session. The configuration files are in the
-repository and the storage backends are covered by tests against mocked APIs, so expect the
-first deploy to need a little attention.
+The Vercel setup has been built with Vercel's own build tool and exercised with live data and a
+stand-in database, but not yet deployed to a real account. Cloud Run is untested.
+
+**Why not Cloudflare?** Its free Workers plan allows 10 ms of CPU time per request
+([limits](https://developers.cloudflare.com/workers/platform/limits/)). Drawing one frame took 100
+to 200 ms when measured, so it would fail there without the paid plan. Vercel's free plan fits.
 
 | Option | Cost | Settings saved in | Good for |
 |---|---|---|---|
@@ -20,16 +23,31 @@ required on any hosted deployment**: without it the admin page refuses to open.
 
 ## Vercel + Upstash (recommended)
 
-1. Import this repository at <https://vercel.com/new>. Pick this branch. No framework, no build
-   command: `vercel.json` sets everything.
-2. In the project's **Storage** tab, add **Upstash for Redis** (free plan) and connect it to
-   the project. That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which the server picks up
-   on its own. (An Upstash database created directly at upstash.com works too: set
-   `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.)
-3. Under **Settings > Environment Variables** add `ADMIN_PASSWORD`. Optionally `KINDLE_TOKEN`
-   and `CRON_SECRET`.
-4. Redeploy, then open `https://YOUR-PROJECT.vercel.app/` for the admin page. The frame is at
-   `/kindle.png`.
+This deploys straight from the project folder on your computer, no GitHub needed. Once deployed it
+runs on Vercel, so your computer can be asleep or off. Needs [Node](https://nodejs.org) 20+ and a
+free [Vercel](https://vercel.com/signup) account (the Hobby plan, for personal use).
+
+```sh
+cd dawn-patrol
+npx vercel@latest login
+npx vercel@latest link                                # accept the suggestions; creates the project
+npx vercel@latest env add ADMIN_PASSWORD production   # type a long password of your own
+npx vercel@latest --prod                              # deploys and prints your address
+```
+
+Then give it somewhere to keep settings:
+
+1. In the Vercel dashboard open the project, then **Storage**, and add **Upstash for Redis** on
+   the free plan, connected to this project. The server finds it on its own.
+2. Run `npx vercel@latest --prod` once more so the server picks it up.
+3. Open `https://YOUR-PROJECT.vercel.app/` for the admin page. The frame is at `/kindle.png`, and
+   `/api/health` should say `"persistent":true`.
+
+Use the short production address, not the long per-deployment ones, which may ask visitors to sign
+in to Vercel; a Kindle cannot. To update later, run `npx vercel@latest --prod` again.
+
+Deploying from GitHub works too, but Vercel deploys the repository's default branch, and here
+`main` still holds the old project. Change the production branch in the project's settings first.
 
 If the admin page says settings are temporary, the Upstash variables are not reaching the
 function: check they are attached to the Production environment.

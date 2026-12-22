@@ -57,7 +57,7 @@ Not yet done, because it needs your hands or your accounts:
    The Kindle scripts have never run on a real device. The guide starts with a read-only probe
    and a single-shot test so surprises show up safely.
 2. **Deploy the server somewhere it stays up**: [`docs/HOSTING.md`](docs/HOSTING.md).
-   Nothing has been deployed to Vercel or Cloud Run yet; the configs are written but untried.
+   The Vercel build has been tested locally with live data, but nothing has been deployed yet.
 3. **Calibrate**: the ratings come from an open formula, not from Surfline. Compare the frame
    with the water for a week and nudge each spot's size slider. See
    [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md).

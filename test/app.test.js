@@ -4,9 +4,16 @@ import { createApp } from '../src/app.js';
 import { memoryStore, upstashStore, gcsStore, fileStore } from '../src/store/index.js';
 import { normalizeConfig, defaultConfig } from '../src/config/defaults.js';
 import { sendNotification } from '../src/notify/index.js';
+import { clearCache } from '../src/data/cache.js';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+
+// Tests never touch the network. Anything that tries gets a clean failure.
+globalThis.fetch = async () => {
+  throw new Error('offline in tests');
+};
+test.beforeEach(() => clearCache());
 
 const quiet = { error() {}, log() {} };
 const NOW = Date.UTC(2026, 10, 14, 15, 30); // 7:30am Pacific
